@@ -4,7 +4,7 @@
 
 // ---------- Tuning ----------
 const CFG = {
-  walkSpeed: 5, accel: 9,
+  walkSpeed: 3.9, accel: 6,
   cameraSpeed: 0.46, // multiplies both of the next two
   turnSpeed: 1.7, mouse: 0.0021, eye: 1.62, fov: 65,
   hallHalfWidth: 2.5, hallHeight: 3.7, rowSpacing: 3.4,
@@ -13,9 +13,9 @@ const CFG = {
   pathLength: 26, cliffDistance: 6.8,
   tableX: -2.15, letterRange: 2.4,
   trees: 260,
-  volume: 0.4, // everything, 0 to 1
-  stride: 1.5, stepVolume: 0.55, fireworkVolume: 0.3, // stride: metres per footstep
-  radioHighPass: 300, radioLowPass: 6500, // Hz
+  volume: 0.33, // everything, 0 to 1
+  stride: 1.5, stepVolume: 0.8, fireworkVolume: 0.3, // stride: metres per footstep
+  radioHighPass: 430, radioLowPass: 5400, // Hz
   fireworksSeconds: 10,
 };
 
