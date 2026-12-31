@@ -13,6 +13,7 @@ const CFG = {
   pathLength: 26, cliffDistance: 6.8,
   tableX: -2.15, letterRange: 2.4,
   trees: 260,
+  volume: 0.4, // everything, 0 to 1
   stride: 1.5, stepVolume: 0.55, fireworkVolume: 0.3, // stride: metres per footstep
   radioHighPass: 300, radioLowPass: 6500, // Hz
   fireworksSeconds: 10,
@@ -120,7 +121,7 @@ async function startSfx(ctx) {
   if (!window.HALL_SFX) return;
   sfx.ctx = ctx;
   sfx.out = new DynamicsCompressorNode(ctx, { threshold: -12, ratio: 8 }); // keeps stacked bangs from clipping
-  sfx.out.connect(ctx.destination);
+  sfx.out.connect(radio.master);
   const load = b64 => ctx.decodeAudioData(fromB64(b64).slice().buffer);
   try {
     sfx.steps = await Promise.all(HALL_SFX.steps.map(load));
@@ -144,6 +145,8 @@ function footsteps(moved) {
 
 function startRadio() { // must run inside a click
   const ctx = radio.ctx = new AudioContext();
+  radio.master = new GainNode(ctx, { gain: CFG.volume });
+  radio.master.connect(ctx.destination);
   ctx.resume();
   startSfx(ctx);
   if (!radio.songs.length) return;
@@ -151,7 +154,7 @@ function startRadio() { // must run inside a click
   radio.el.loop = true;
   const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: CFG.radioHighPass, Q: 0.707 });
   const lp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: CFG.radioLowPass, Q: 0.707 });
-  ctx.createMediaElementSource(radio.el).connect(hp).connect(lp).connect(ctx.destination);
+  ctx.createMediaElementSource(radio.el).connect(hp).connect(lp).connect(radio.master);
   tune(0);
   (async () => { for (let i = 1; i < radio.songs.length; i++) await songUrl(i).catch(() => {}); })();
 }
@@ -781,11 +784,12 @@ function teleport(where) {
 function bindSlider(id, key, digits) {
   const input = $(id), show = () => { $(id + 'Out').textContent = CFG[key].toFixed(digits); };
   input.value = CFG[key]; show();
-  input.addEventListener('input', () => { CFG[key] = +input.value; show(); });
+  input.addEventListener('input', () => { CFG[key] = +input.value; show(); if (radio.master) radio.master.gain.value = CFG.volume; });
   input.addEventListener('change', () => input.blur()); // give the arrow keys back to walking
 }
 bindSlider('move', 'walkSpeed', 2);
 bindSlider('cam', 'cameraSpeed', 2);
+bindSlider('vol', 'volume', 2);
 $('toStart').addEventListener('click', e => { teleport('start'); e.currentTarget.blur(); });
 $('toDoor').addEventListener('click', e => { teleport('door'); e.currentTarget.blur(); });
 
