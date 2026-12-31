@@ -4,7 +4,7 @@
 
 // ---------- Tuning ----------
 const CFG = {
-  walkSpeed: 3.9, accel: 6,
+  walkSpeed: 3.9, accel: 4,
   cameraSpeed: 0.46, // multiplies both of the next two
   turnSpeed: 1.7, mouse: 0.0021, eye: 1.62, fov: 65,
   hallHalfWidth: 2.5, hallHeight: 3.7, rowSpacing: 3.4,
