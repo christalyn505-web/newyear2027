@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Hall of Memories</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d0c14;color:#f4ecdf;font-family:Georgia,"Times New Roman",serif}
+  canvas{position:fixed;inset:0;display:block}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;transition:opacity .9s}
+  .screen[hidden]{display:none}
+  #gate,#enter{background:#0d0c14;z-index:5}
+  h1{font-weight:400;font-size:clamp(28px,5vw,46px);margin:0}
+  p{margin:0;font-size:18px;line-height:1.6;color:#cfc5b6}
+  input{font:20px Georgia,serif;padding:12px 16px;width:min(360px,80vw);text-align:center;background:#1b1925;color:#fff;border:1px solid #6b6478;border-radius:6px}
+  button{font:19px Georgia,serif;padding:11px 30px;background:#f1dcae;color:#241c10;border:0;border-radius:6px;cursor:pointer}
+  button:disabled{opacity:.6;cursor:default}
+  :focus-visible{outline:2px solid #fff;outline-offset:3px}
+  #msg{min-height:1.6em}
+  #hint{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);z-index:2;font-size:19px;padding:9px 18px;border-radius:6px;background:#0d0c14cc;opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap}
+  #hint.on{opacity:1}
+  #letter{z-index:4;background:#0008}
+  #paper{width:min(640px,92vw);max-height:70vh;overflow-y:auto;background:#fbf5e6;color:#2d2620;padding:44px clamp(22px,6vw,56px);text-align:left;font-size:20px;line-height:1.75;white-space:pre-wrap;overflow-wrap:break-word;border-radius:3px;outline:none}
+  #close{opacity:0;visibility:hidden;transition:opacity .6s}
+  #close.on{opacity:1;visibility:visible}
+  #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:8;transition:opacity 4s}
+  #fade.on{opacity:1}
+  #ending{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;font-size:clamp(34px,7vw,72px);line-height:1.4;opacity:0;pointer-events:none;transition:opacity 3s}
+  #ending.on{opacity:1}
+  #restart{position:fixed;top:20px;left:20px;z-index:10;animation:in 1s}
+  @keyframes in{from{opacity:0}}
+  #debug{position:fixed;top:16px;left:16px;z-index:3;width:250px;padding:14px;border-radius:6px;background:#0d0c14d9;font:15px/1.4 system-ui,sans-serif;display:grid;gap:10px}
+  #debug[hidden],#restart[hidden]{display:none}
+  #debug label{display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+  #debug input{grid-column:1/-1;width:100%;padding:0;accent-color:#f1dcae}
+  #debug button{font:15px system-ui,sans-serif;padding:7px 10px}
+  #debug small{font-size:13px;color:#cfc5b6}
+  #radio{position:fixed;right:24px;bottom:24px;z-index:4;width:min(360px,90vw);padding:18px;border-radius:8px;background:#2a1c26f2;border:2px solid #54384b;display:grid;gap:8px;outline:none}
+  #radio[hidden]{display:none}
+  #radio h2{margin:0;font-size:22px;font-weight:400}
+  #songs{display:grid;gap:8px}
+  #songs button{text-align:left;padding:10px 14px;background:#54384b;color:#fff;font-size:18px;border:2px solid transparent}
+  #songs button[aria-pressed=true]{border-color:#e9c874}
+  #songs small{display:block;font-size:15px;color:#e2d5de}
+  #radio p{font-size:15px}
+  #radioStatus:empty{display:none}
+</style>
+</head>
+<body>
+<div id="hint" role="status"></div>
+
+<form id="gate" class="screen">
+  <h1>Hall of Memories</h1>
+  <input id="pw" type="password" aria-label="Password" placeholder="Password" autocomplete="off" autofocus>
+  <button id="open">Open</button>
+  <p id="msg" role="status"></p>
+</form>
+
+<div id="enter" class="screen" hidden>
+  <h1>Hall of Memories</h1>
+  <p>Walk with W A S D or the arrow keys.<br>Look around with the mouse or trackpad.<br>Press R for the radio.<br>Sound on, please.</p>
+  <button id="go">Enter</button>
+</div>
+
+<div id="letter" class="screen" hidden>
+  <div id="paper" tabindex="0" role="document" aria-label="Letter"></div>
+  <button id="close">Close</button>
+</div>
+
+<div id="radio" role="dialog" aria-label="Radio" tabindex="-1" hidden>
+  <h2>Radio</h2>
+  <div id="songs"></div>
+  <p id="radioStatus" role="status"></p>
+  <p>Press R to close</p>
+</div>
+
+<div id="debug" hidden>
+  <label>Move speed <output id="moveOut"></output><input id="move" type="range" min="1" max="12" step="0.01"></label>
+  <label>Camera speed <output id="camOut"></output><input id="cam" type="range" min="0.05" max="2" step="0.01"></label>
+  <button id="toStart">1 · Start of hall</button>
+  <button id="toDoor">2 · Door</button>
+  <small>Press Esc to free the mouse</small>
+</div>
+<button id="restart" hidden>Restart</button>
+
+<div id="fade"></div>
+<div id="ending"></div>
+
+<script src="three.min.js"></script>
+<script src="sounds.js"></script>
+<script src="content.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
